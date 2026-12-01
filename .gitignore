@@ -1,0 +1,37 @@
+# Unity 生成缓存 / 临时目录（Library 约 3.4G，必须排除）
+Library/
+Temp/
+Obj/
+Logs/
+UserSettings/
+Build/
+Builds/
+MemoryCaptures/
+Recordings/
+
+# Unity 自动生成的项目文件
+*.csproj
+*.sln
+*.suo
+*.user
+*.userprefs
+.vs/
+.idea/
+
+# 构建与验证日志
+*.log
+/*.txt
+
+# 临时测试图 / 中间产物
+_test_*.png
+_tmp_*.png
+test_*.png
+cmp_*.png
+*_preview*.png
+v11_battle.png
+__pycache__/
+*.pyc
+
+# 系统文件
+.DS_Store
+Thumbs.db
