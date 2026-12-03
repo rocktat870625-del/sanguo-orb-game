@@ -136,7 +136,7 @@ public static class SanguoOrbBuilder
         var colors = new[]
         {
             new Color(1.00f,0.12f,0.07f), new Color(0.04f,0.42f,1.00f), new Color(0.03f,0.82f,0.28f),
-            new Color(1.00f,0.76f,0.02f), new Color(0.52f,0.16f,0.92f), new Color(1.00f,0.24f,0.52f)
+            new Color(1.00f,0.76f,0.02f), new Color(0.52f,0.16f,0.92f), new Color(1.00f,0.64f,0.78f)
         };
         var bg = Sp(ART, "sg_bg");
         var panel = Sp(ART, "sg_panel");
@@ -204,40 +204,47 @@ public static class SanguoOrbBuilder
         var titleImg = Pic(root, "Title", "sg_txt_title", new Vector2(0, 600), 250, Color.white);
         titlePlate.gameObject.SetActive(false);
         titleImg.gameObject.SetActive(false);
-        var shopBtn = Btn(root, "ShopButton", "商店", 20, new Color(1f,0.92f,0.72f), new Vector2(300, 598), new Vector2(98,54), panel);
-        var dungeonBtn = Btn(root, "DungeonButton", "五行副本", 18, new Color(1f,0.94f,0.66f), new Vector2(-282, 598), new Vector2(140,54), panel);
-        var exitDungeonBtn = Btn(root, "ExitDungeonButton", "返回主线", 16, new Color(1f,0.86f,0.70f), new Vector2(280, 278), new Vector2(126,38), panel);
+        // 战斗内功能按钮：放敌人区两侧空白，创建后统一提到最上层（见文件末尾 SetSiblingIndex），
+        // 否则会被后来创建的 HUD/敌人面板盖住，揿落冇反应。
+        var shopBtn = Btn(root, "ShopButton", "商店", 17, new Color(1f,0.92f,0.72f), new Vector2(258, 470), new Vector2(96,36), panel);
+        var dungeonBtn = Btn(root, "DungeonButton", "五行副本", 15, new Color(1f,0.94f,0.66f), new Vector2(258, 436), new Vector2(120,34), panel);
+        var exitDungeonBtn = Btn(root, "ExitDungeonButton", "返回主线", 15, new Color(1f,0.86f,0.70f), new Vector2(258, 436), new Vector2(120,34), panel);
         exitDungeonBtn.gameObject.SetActive(false);
         var dungeonCount = Txt(root, "DungeonCountText", "副本 今余 5/5", 14, new Color(1f,0.94f,0.72f),
             new Vector2(300, 556), new Vector2(140,24), TextAnchor.MiddleCenter, true);
 
-        // HUD：三行，上行关卡进度，中行回合/限时/主将，下行等级/经验条（整体上移 30，畀敌将区更多空间）
-        Img(root, "HudPlate", panel, new Vector2(0, 570), new Vector2(700, 96), new Color(0.20f,0.16f,0.20f,0.90f), Image.Type.Sliced);
-        var stageInfo = Txt(root, "StageInfoText", "官渡之战 · 第 1/30 关 · 第 1/7 局", 16, new Color(1f,0.92f,0.70f), new Vector2(0, 598), new Vector2(660,26), TextAnchor.MiddleCenter, true);
-        var round = Txt(root, "RoundText", "回合 1", 18, new Color(1f,0.88f,0.62f), new Vector2(-250, 570), new Vector2(160,30), TextAnchor.MiddleLeft, true);
-        var timer = Txt(root, "TimerText", "限时 5.0秒", 18, new Color(1f,0.72f,0.58f), new Vector2(-60, 570), new Vector2(180,30), TextAnchor.MiddleCenter, true);
-        var skill = Txt(root, "SkillText", "主将 0%", 16, new Color(0.82f,0.92f,1f), new Vector2(160, 570), new Vector2(210,30), TextAnchor.MiddleCenter, true);
-        Img(root, "XpBarBg", panel, new Vector2(0, 532), new Vector2(660, 16), new Color(0.10f,0.08f,0.10f,1f), Image.Type.Sliced);
-        var xpBar = Img(root, "XpBarFill", white, new Vector2(0, 532), new Vector2(652, 9), new Color(0.98f,0.78f,0.34f));
+        // HUD：三行，上行关卡进度，中行回合/限时/主将，下行等级/经验条（再整体上移 20，畀敌将区更多空间）
+        Img(root, "HudPlate", panel, new Vector2(0, 590), new Vector2(700, 96), new Color(0.20f,0.16f,0.20f,0.90f), Image.Type.Sliced);
+        var stageInfo = Txt(root, "StageInfoText", "官渡之战 · 第 1/30 关 · 第 1/7 局", 16, new Color(1f,0.92f,0.70f), new Vector2(0, 618), new Vector2(660,26), TextAnchor.MiddleCenter, true);
+        var round = Txt(root, "RoundText", "回合 1", 18, new Color(1f,0.88f,0.62f), new Vector2(-250, 590), new Vector2(160,30), TextAnchor.MiddleLeft, true);
+        var timer = Txt(root, "TimerText", "限时 5.0秒", 18, new Color(1f,0.72f,0.58f), new Vector2(-60, 590), new Vector2(180,30), TextAnchor.MiddleCenter, true);
+        var skill = Txt(root, "SkillText", "主将 0%", 16, new Color(0.82f,0.92f,1f), new Vector2(160, 590), new Vector2(210,30), TextAnchor.MiddleCenter, true);
+        Img(root, "XpBarBg", panel, new Vector2(0, 552), new Vector2(660, 16), new Color(0.10f,0.08f,0.10f,1f), Image.Type.Sliced);
+        var xpBar = Img(root, "XpBarFill", white, new Vector2(0, 552), new Vector2(652, 9), new Color(0.98f,0.78f,0.34f));
         xpBar.type = Image.Type.Filled; xpBar.fillMethod = Image.FillMethod.Horizontal; xpBar.fillAmount = 0f;
         var levelTx = Txt(root, "LevelText", "Lv.1   经验 0 / 140   气血上限 2400", 14,
-            new Color(1f,0.94f,0.72f), new Vector2(0, 550), new Vector2(640,20), TextAnchor.MiddleCenter, true);
+            new Color(1f,0.94f,0.72f), new Vector2(0, 570), new Vector2(640,20), TextAnchor.MiddleCenter, true);
 
-        // 敌人区：向上扩展，立绘可以更大
-        var enemyPlate = Img(root, "EnemyPlate", panel, new Vector2(0, 365), new Vector2(690, 318), new Color(0.44f,0.40f,0.48f,0.94f), Image.Type.Sliced);
+        // 敌人区：再向上扩展，立绘可以更大
+        var enemyPlate = Img(root, "EnemyPlate", panel, new Vector2(0, 375), new Vector2(690, 340), new Color(0.44f,0.40f,0.48f,0.94f), Image.Type.Sliced);
         // 明亮内层：panel 贴图本身太深色，叠一层浅色纯色底先唔会阴沉
-        var enemyBright = Img(root, "EnemyBright", null, new Vector2(0, 365), new Vector2(660, 288), new Color(0.86f,0.84f,0.88f,0.92f));
+        var enemyBright = Img(root, "EnemyBright", null, new Vector2(0, 375), new Vector2(660, 310), new Color(0.86f,0.84f,0.88f,0.92f));
         // Boss 攻击起手气场：斜后方红色光晕，只在 BOSS 局显示
         var enemyAura = Img(root, "EnemyAura", glow, new Vector2(34f, 374f), new Vector2(300f, 300f), new Color(1f,0.28f,0.18f,0.75f));
         enemyAura.gameObject.SetActive(false);
-        var stageName = Txt(root, "StageNameText", "虎牢关", 21, new Color(1f,0.90f,0.66f), new Vector2(-190, 500), new Vector2(230,32), TextAnchor.MiddleLeft, true);
-        var bossBadge = Img(root, "BossBadge", panel, new Vector2(232, 500), new Vector2(180,30), new Color(0.78f,0.18f,0.20f,0.96f), Image.Type.Sliced);
+        var stageName = Txt(root, "StageNameText", "虎牢关", 21, new Color(1f,0.90f,0.66f), new Vector2(-190, 524), new Vector2(230,32), TextAnchor.MiddleLeft, true);
+        var bossBadge = Img(root, "BossBadge", panel, new Vector2(232, 524), new Vector2(180,30), new Color(0.78f,0.18f,0.20f,0.96f), Image.Type.Sliced);
         var bossBadgeTx = Txt(bossBadge.transform, "BossBadgeText", "主帅", 14, Color.white, Vector2.zero, new Vector2(176,26), TextAnchor.MiddleCenter, true);
         bossBadge.gameObject.SetActive(false);
-        var enemyPortrait = Img(root, "EnemyPortrait", enemySprite, new Vector2(0, 380), new Vector2(168, 248), Color.white);
-        var enemyFlash = Img(root, "EnemyFlash", enemySprite, new Vector2(0, 382), new Vector2(168, 252), new Color(1,1,1,0));
-        var enemyAtkTx = Txt(root, "EnemyAtk", "攻击 260", 16, new Color(0.92f,0.82f,0.72f), new Vector2(-255, 400), new Vector2(170,26), TextAnchor.MiddleCenter, true);
-        var ecnt = Txt(root, "EnemyCountText", "3 回合后攻击", 18, new Color(1f,0.74f,0.58f), new Vector2(255, 400), new Vector2(180,30), TextAnchor.MiddleCenter, true);
+        // 厚度阴影：同一张立绘染深灰、略放大并向斜后偏移，衬出人物「向前凸出」的立体感
+        var enemyShadow = Img(root, "EnemyShadow", enemySprite, new Vector2(7f, -6f), new Vector2(178, 262), new Color(0.16f,0.13f,0.16f,0.55f));
+        var enemyPortrait = Img(root, "EnemyPortrait", enemySprite, new Vector2(0, 380), new Vector2(168, 250), Color.white);
+        var enemyFlash = Img(root, "EnemyFlash", enemySprite, new Vector2(0, 382), new Vector2(168, 254), new Color(1,1,1,0));
+        // 左右两侧空白区旁述：克制关系一眼睇晒（主线/副本都显示，内容由脚本按当前敌将属性填入）
+        var enemyCounterTx = Txt(root, "EnemyCounterText", "克制：用金将", 18, new Color(1f,0.86f,0.40f), new Vector2(-252, 350), new Vector2(210,30), TextAnchor.MiddleCenter, true);
+        var enemyBeatTx = Txt(root, "EnemyBeatText", "佢克：木色珠", 18, new Color(0.62f,0.92f,0.66f), new Vector2(252, 350), new Vector2(210,30), TextAnchor.MiddleCenter, true);
+        var enemyAtkTx = Txt(root, "EnemyAtk", "攻击 260", 16, new Color(0.92f,0.82f,0.72f), new Vector2(-255, 402), new Vector2(170,26), TextAnchor.MiddleCenter, true);
+        var ecnt = Txt(root, "EnemyCountText", "3 回合后攻击", 18, new Color(1f,0.74f,0.58f), new Vector2(255, 402), new Vector2(180,30), TextAnchor.MiddleCenter, true);
         var enemyName = Txt(root, "EnemyNameText", "颜良", 22, new Color(1f,0.88f,0.72f), new Vector2(0, 265), new Vector2(300,32), TextAnchor.MiddleCenter, true);
         Img(root, "EnemyHpBg", panel, new Vector2(0, 242), new Vector2(520, 26), new Color(0.10f,0.08f,0.10f,1f), Image.Type.Sliced);
         var ehp = Img(root, "EnemyHpFill", white, new Vector2(0, 242), new Vector2(512, 20), new Color(0.86f,0.20f,0.20f));
@@ -422,8 +429,8 @@ public static class SanguoOrbBuilder
         var btnBackMenu = Btn(stageRoot.transform, "BtnBackMenu", "返回主画面", 20, new Color(1f,0.90f,0.70f), new Vector2(0, -560), new Vector2(260,64), panel);
         stageRoot.SetActive(false);
 
-        // 战斗中返回主画面按钮（放标题左侧，与美术区避开）
-        var btnHome = Btn(root, "BtnHome", "主界面", 15, new Color(1f,0.90f,0.70f), new Vector2(-282, 640), new Vector2(120,42), panel);
+        // 战斗中返回主画面按钮：放敌人区左侧空白，同右侧「商店」对称，随时可退出
+        var btnHome = Btn(root, "BtnHome", "主界面", 15, new Color(1f,0.90f,0.70f), new Vector2(-258, 470), new Vector2(108,36), panel);
         btnHome.gameObject.SetActive(false);
 
         // ===== 武将卡牌商店（将魂抽卡 + 同名卡合成） =====
@@ -568,10 +575,11 @@ public static class SanguoOrbBuilder
         game.levelText = levelTx; game.xpBarFill = xpBar;
         game.enemyHpFill = ehp; game.enemyHpText = ehpTx; game.enemyCountText = ecnt;
         game.enemyPortrait = enemyPortrait; game.enemyFlash = enemyFlash; game.enemyPlate = enemyPlate;
-        game.enemyBright = enemyBright; game.enemyAura = enemyAura;
+        game.enemyBright = enemyBright; game.enemyAura = enemyAura; game.enemyShadow = enemyShadow;
         game.enemySprites = bossSprites;
         game.enemyAtkText = enemyAtkTx;
         game.enemyElemText = enemyElemTx;
+        game.enemyCounterText = enemyCounterTx; game.enemyBeatText = enemyBeatTx;
         game.stageInfoText = stageInfo; game.stageNameText = stageName; game.enemyNameText = enemyName;
         game.bossBadge = bossBadge.gameObject; game.bossBadgeText = bossBadgeTx;
         game.teamBigHpFill = teamBigHp; game.teamHpText = teamHp;
@@ -592,6 +600,10 @@ public static class SanguoOrbBuilder
         shop.btnDraw1 = draw1; shop.btnDraw10 = draw10; shop.btnClose = shopClose; shop.btnOpen = shopBtn;
         shop.btnPrev = btnPrev; shop.btnNext = btnNext; shop.pageText = pageTx;
         shop.coinText = coinTx; shop.btnRecharge = btnRecharge; shop.btnExchange = btnExchange;
+        // 商店面板初始 inactive，Unity 唔会对未激活对象跑 Awake，导致 SanguoCardShop.Awake 入面
+        // 俾 btnOpen 绑嘅 onClick 从未执行 -> 战斗中「商店」按钮揿落冇反应。
+        // 呢度直接写一条持久化监听落场景，唔依赖 Awake，确保随时可打开商店。
+        UnityEditor.Events.UnityEventTools.AddPersistentListener(shopBtn.onClick, new UnityEngine.Events.UnityAction(shop.Open));
         game.shop = shop;
         game.allCardSprites = allSprites;
         game.dropFxPanel = fx; game.dropFxArt = fxArt; game.dropFxGlow = fxGlow;
@@ -613,6 +625,15 @@ public static class SanguoOrbBuilder
         menu.elementSelectPanel = elemRoot; menu.elementButtons = elemButtons; menu.btnBackFromElements = btnBackElems;
         menu.stageButtons = stageButtons; menu.stageLabels = stageLabels; menu.menuInfoText = menuInfo;
         shop.menu = menu;
+
+        // 战斗功能按钮提到「战斗内容之上、全屏菜单面板之下」：
+        // 之前按钮创建得好早，畀后来嘅 HUD/敌人面板盖住，揿落冇反应。
+        // 放到 menuRoot 之前 -> 战斗时可见可点，打开菜单/商店/充值面板时又会被该面板盖住。
+        int mi = menuRoot.transform.GetSiblingIndex();
+        shopBtn.transform.SetSiblingIndex(mi);
+        dungeonBtn.transform.SetSiblingIndex(mi + 1);
+        exitDungeonBtn.transform.SetSiblingIndex(mi + 2);
+        btnHome.transform.SetSiblingIndex(mi + 3);
 
         EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene(), SCENE);
         AssetDatabase.SaveAssets();

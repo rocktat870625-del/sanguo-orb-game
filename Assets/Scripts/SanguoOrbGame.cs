@@ -36,12 +36,15 @@ public class SanguoOrbGame : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
     public Text enemyCountText;
     public Image enemyPortrait;
     public Image enemyFlash;
+    public Image enemyShadow; // 厚度阴影：同图染深灰、斜后偏移，衬出人物向前凸出的立体感
     public Image enemyPlate;
     public Image enemyBright; // 敌将区明亮内层
     public Image enemyAura;   // Boss 攻击起手气场（斜后方红色光晕）
     public Sprite[] enemySprites = new Sprite[9];
     public Text enemyAtkText;
     public Text enemyElemText;  // 敌方属性与克制提示（副本用）
+    public Text enemyCounterText; // 旁述：边个属性可以克制佢
+    public Text enemyBeatText;    // 旁述：佢本身属性克制边色珠
     public Text stageInfoText;
     public Text stageNameText;
     public Text enemyNameText;
@@ -209,11 +212,18 @@ public class SanguoOrbGame : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         var esp = (enemyHero < enemySprites.Length) ? enemySprites[enemyHero] : null;
         if (esp != null)
         {
-            float h = rank == 0 ? 230f : (rank == 1 ? 238f : 240f);
+            float h = rank == 0 ? 250f : (rank == 1 ? 258f : 262f);
             float w = h * esp.rect.width / Mathf.Max(1f, esp.rect.height);
             enemyBaseY = ENEMY_FOOT_Y + h * 0.5f;
-            if (enemyPortrait != null) { enemyPortrait.rectTransform.sizeDelta = new Vector2(w, h); enemyPortrait.rectTransform.anchoredPosition = new Vector2(0f, enemyBaseY); }
-            if (enemyFlash != null) { enemyFlash.rectTransform.sizeDelta = new Vector2(w * 1.02f, h * 1.02f); enemyFlash.rectTransform.anchoredPosition = new Vector2(0f, enemyBaseY); }
+            if (enemyPortrait != null) { enemyPortrait.sprite = esp; enemyPortrait.rectTransform.sizeDelta = new Vector2(w, h); enemyPortrait.rectTransform.anchoredPosition = new Vector2(0f, enemyBaseY); }
+            if (enemyFlash != null) { enemyFlash.sprite = esp; enemyFlash.rectTransform.sizeDelta = new Vector2(w * 1.02f, h * 1.02f); enemyFlash.rectTransform.anchoredPosition = new Vector2(0f, enemyBaseY); }
+            if (enemyShadow != null)
+            {
+                enemyShadow.sprite = esp;
+                enemyShadow.rectTransform.sizeDelta = new Vector2(w * 1.06f, h * 1.06f);
+                enemyShadow.color = Color.Lerp(Color.white, soft, 0.45f) * 0.28f; // 温和属性色的深色剪影
+                var cp = enemyShadow.color; cp.a = 0.5f; enemyShadow.color = cp;
+            }
         }
         // BOSS 攻击起手姿势：立绘略放大、向右倾前冲、背后红色气场；普通敌将回复正立。
         bossAttacking = (rank == 2);
@@ -227,6 +237,11 @@ public class SanguoOrbGame : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
             enemyFlash.rectTransform.localEulerAngles = bossAttacking ? new Vector3(0f, 0f, -8f) : Vector3.zero;
             enemyFlash.rectTransform.localScale = bossAttacking ? new Vector3(1.10f, 1.10f, 1f) : Vector3.one;
         }
+        if (enemyShadow != null)
+        {
+            enemyShadow.rectTransform.localEulerAngles = bossAttacking ? new Vector3(0f, 0f, -8f) : Vector3.zero;
+            enemyShadow.rectTransform.localScale = bossAttacking ? new Vector3(1.10f, 1.10f, 1f) : Vector3.one;
+        }
         if (enemyAura != null)
         {
             enemyAura.gameObject.SetActive(bossAttacking);
@@ -237,6 +252,8 @@ public class SanguoOrbGame : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
                 + " · 今余 " + SanguoElements.LeftToday + "/" + SanguoElements.DAILY_LIMIT
             : "第 " + (stageIndex + 1) + " / " + SanguoStages.STAGES + " 关 · 第 " + (subIndex + 1) + " / " + SanguoStages.SUBS + " 局";
         if (enemyCountText != null) enemyCountText.text = enemyCd + " 回合后攻击";
+        // 左右旁述：左=边个属性克佢、右=佢本身克边色珠（主线同副本都显示）
+        UpdateEnemyCounter(ei);
         if (bossBadge != null)
         {
             bossBadge.SetActive(true);
@@ -398,6 +415,26 @@ public class SanguoOrbGame : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         dropping = false;
     }
 
+    // 敌将旁述：左边讲「边个属性可以克制佢」，右边讲「佢本身属性克制边色珠」。
+    // 相克链：金克木、木克土、土克水、水克火、火克金。
+    // counter = 克制敌将的属性（COUNTER[e]）；beats = 敌将克制的属性（BEATS[e]）。
+    void UpdateEnemyCounter(int e)
+    {
+        if (e < 0 || e > 4) e = 0;
+        int counter = SanguoElements.CounterOf(e);
+        int beats = SanguoElements.Beats(e);
+        if (enemyCounterText != null)
+        {
+            enemyCounterText.text = "克佢：用" + SanguoElements.ELEMENTS[counter] + "将（" + SanguoElements.COLOR_NAMES[counter] + "）";
+            enemyCounterText.color = SanguoElements.SOFT_COLORS[counter];
+        }
+        if (enemyBeatText != null)
+        {
+            enemyBeatText.text = "佢克：" + SanguoElements.ELEMENTS[beats] + "色珠（" + SanguoElements.COLOR_NAMES[beats] + "）";
+            enemyBeatText.color = SanguoElements.SOFT_COLORS[beats];
+        }
+    }
+
     void UpdateHUD()
     {
         if (roundText != null) roundText.text = "回合 " + round;
@@ -450,12 +487,15 @@ public class SanguoOrbGame : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
             Vector2 p = new Vector2(0f, enemyBaseY + bob);
             enemyPortrait.rectTransform.anchoredPosition = p;
             if (enemyFlash != null) enemyFlash.rectTransform.anchoredPosition = p;
+            if (enemyShadow != null) enemyShadow.rectTransform.anchoredPosition = new Vector2(7f, enemyBaseY - 6f + bob);
             // Boss 攻击起手：前倾角度随呼吸微微摆动，像蓄势待发
             if (bossAttacking)
             {
                 float sw = Mathf.Sin(Time.time * 2.4f) * 2.6f;
-                enemyPortrait.rectTransform.localEulerAngles = new Vector3(0f, 0f, -8f + sw);
-                if (enemyFlash != null) enemyFlash.rectTransform.localEulerAngles = new Vector3(0f, 0f, -8f + sw);
+                float tilt = -8f + sw;
+                enemyPortrait.rectTransform.localEulerAngles = new Vector3(0f, 0f, tilt);
+                if (enemyFlash != null) enemyFlash.rectTransform.localEulerAngles = new Vector3(0f, 0f, tilt);
+                if (enemyShadow != null) enemyShadow.rectTransform.localEulerAngles = new Vector3(0f, 0f, tilt);
                 if (enemyAura != null)
                 {
                     float a = 0.58f + 0.22f * (0.5f + 0.5f * Mathf.Sin(Time.time * 3f));

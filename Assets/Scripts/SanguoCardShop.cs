@@ -37,7 +37,8 @@ public class SanguoCardShop : MonoBehaviour
 
     void Awake()
     {
-        if (btnOpen != null) btnOpen.onClick.AddListener(Open);
+        // btnOpen 嘅 onClick 已由场景构建脚本写成持久化监听（商店面板初始 inactive，
+        // Awake 未必及时跑），呢度唔再重复绑定，避免打开商店时双重触发。
         if (btnDraw1 != null) btnDraw1.onClick.AddListener(delegate { Draw(1); });
         if (btnDraw10 != null) btnDraw10.onClick.AddListener(delegate { Draw(10); });
         if (btnClose != null) btnClose.onClick.AddListener(Close);

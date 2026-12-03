@@ -30,6 +30,9 @@ public static class SanguoEnemyVerify
         cam.targetTexture = rt;
         var tex = new Texture2D(W, H, TextureFormat.RGB24, false);
 
+        // 模拟真实进入战斗：主界面返回键会被 MainMenu 激活
+        if (menu != null && menu.btnHome != null) menu.btnHome.gameObject.SetActive(true);
+
         // 普通小兵（第1关第1局）
         game.DebugSetStage(0, 0);
         Shot(cam, rt, tex, OUT + "/v13_enemy_normal.png");

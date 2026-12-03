@@ -19,6 +19,8 @@ public static class SanguoElements
     public const int DAILY_LIMIT = 5;
     public const int ELEMENT_COUNT = 5;
     public static readonly string[] ELEMENTS = { "金", "木", "水", "火", "土" };
+    // 五行对应的珠色俗称，用于敌方旁述（例如「水」克「火」，火珠即红色）。
+    public static readonly string[] COLOR_NAMES = { "黄", "绿", "蓝", "红", "紫" };
     // 与六色珠同一套色相：金亮黄、木翠绿、水宝蓝、火烈红、土深紫。
     // 敌将立绘/背景按此上色，例如水属性就明显偏蓝。
     public static readonly Color[] COLORS = {
