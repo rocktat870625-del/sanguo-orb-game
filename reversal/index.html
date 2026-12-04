@@ -29,7 +29,10 @@
   .coin i{width:20px;height:20px;border-radius:50%;display:block;
      background:radial-gradient(circle at 35% 30%, #ffe9a8, #d8a127 60%, #8c5f10 100%);
      box-shadow:0 0 6px rgba(255,200,90,.6), inset 0 -1px 2px rgba(0,0,0,.4)}
-  #menuBtn{margin-left:auto;color:#fff;font-weight:900;font-size:16px;letter-spacing:1px;
+  #chest{margin-left:auto;margin-right:10px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;
+     filter:drop-shadow(0 2px 4px rgba(0,0,0,.8))}
+  #chest svg{width:24px;height:24px}
+  #menuBtn{color:#fff;font-weight:900;font-size:16px;letter-spacing:1px;
      text-shadow:0 2px 0 #000,0 0 8px rgba(0,0,0,.8);cursor:pointer;
      padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.25);
      background:linear-gradient(180deg, rgba(255,255,255,.16), rgba(0,0,0,.25))}
@@ -56,17 +59,18 @@
   .foe.right .art img{height:138px}
   .foe.hit .art img{animation:hitShake .32s ease}
   @keyframes hitShake{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-6px) rotate(-2deg)}75%{transform:translateX(6px) rotate(2deg)}}
-  .cd{position:absolute;top:-26px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;z-index:3}
-  .cd b{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-     font-size:16px;color:#fff;font-weight:900;
-     background:radial-gradient(circle at 35% 30%, #ff8a5c, #b8231c 65%, #65100c);
-     border:2px solid rgba(255,220,180,.85);box-shadow:0 0 10px rgba(255,80,40,.7),0 3px 4px rgba(0,0,0,.7)}
-  .cd span{font-size:10px;color:#ffd9b0;font-weight:700;margin-top:2px;text-shadow:0 1px 2px #000}
-  .foe .hpwrap{position:relative;margin:6px auto 0;width:126px;height:11px;border-radius:6px;
-     background:#2a0b0b;border:1px solid rgba(255,190,150,.35);overflow:hidden;
+  .cd{position:absolute;top:-16px;left:50%;transform:translateX(-50%);display:flex;align-items:center;
+     gap:3px;padding:1px 9px 1px 7px;border-radius:14px;z-index:3;
+     background:linear-gradient(180deg,#e8553f,#a51b14 70%,#6d0d09);
+     border:1.5px solid rgba(255,215,180,.8);box-shadow:0 2px 6px rgba(0,0,0,.6),0 0 10px rgba(230,70,40,.45)}
+  .cd span{font-size:9.5px;color:#ffe2cc;font-weight:800;letter-spacing:1px}
+  .cd b{font-size:17px;color:#fff;font-weight:900;text-shadow:0 2px 2px rgba(0,0,0,.6);line-height:1}
+  .foe .hpwrap{position:relative;margin:6px auto 0;width:126px;height:9px;border-radius:5px;
+     background:#0d2233;border:1px solid rgba(150,215,255,.45);overflow:hidden;
      box-shadow:0 2px 4px rgba(0,0,0,.6) inset}
-  .foe .hpfill{height:100%;width:100%;border-radius:6px;
-     background:linear-gradient(180deg,#ff6a53,#c31f16 60%,#7c0d08);transition:width .35s ease}
+  .foe .hpfill{height:100%;width:100%;border-radius:5px;
+     background:linear-gradient(180deg,#bdf0ff,#4ec3f7 55%,#1c7fc4);transition:width .35s ease;
+     box-shadow:0 0 8px rgba(90,200,255,.7)}
   .foe .hpnum{font-size:10.5px;color:#fff;font-weight:700;margin-top:2px;text-shadow:0 1px 2px #000}
   .foe .tag{position:absolute;top:32px;left:-6px;padding:3px 5px;border-radius:4px;
      font-size:12px;color:#fff;font-weight:800;letter-spacing:2px;writing-mode:vertical-rl;
@@ -76,9 +80,9 @@
   #dmgLayer{position:absolute;inset:0;pointer-events:none;z-index:18}
 
   /* ---------- 隊伍 ---------- */
-  #team{position:absolute;left:0;right:0;top:298px;height:110px;display:flex;justify-content:center;
-     gap:6px;padding:0 10px;z-index:8}
-  .card{position:relative;width:84px;height:106px;border-radius:9px;overflow:hidden;
+  #team{position:absolute;left:0;right:0;top:300px;height:104px;display:flex;justify-content:center;
+     gap:4px;padding:0 6px;z-index:8}
+  .card{position:relative;width:64px;height:98px;border-radius:9px;overflow:hidden;
      background:#160a0c;border:2px solid #b98b3a;
      box-shadow:0 3px 8px rgba(0,0,0,.7), inset 0 0 0 1px rgba(255,230,180,.25)}
   .card img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 8%}
@@ -109,16 +113,20 @@
   .cell{position:absolute;width:70px;height:70px;border-radius:14px;
      background:linear-gradient(180deg,rgba(0,0,0,.45),rgba(0,0,0,.62));
      box-shadow:inset 0 2px 6px rgba(0,0,0,.8), inset 0 -1px 0 rgba(255,200,150,.12)}
-  .gem{position:absolute;width:70px;height:70px;border-radius:14px;
+  .gem{position:absolute;width:70px;height:70px;border-radius:50%;
      transition:transform .16s cubic-bezier(.3,1.4,.5,1), opacity .18s ease;
-     will-change:transform;z-index:2}
-  .gem .body{position:absolute;inset:2px;border-radius:13px;
-     box-shadow:inset 0 3px 6px rgba(255,255,255,.55), inset 0 -6px 10px rgba(0,0,0,.45), 0 2px 5px rgba(0,0,0,.55)}
-  .gem .gloss{position:absolute;left:9px;top:7px;width:24px;height:15px;border-radius:50%;
-     background:radial-gradient(circle at 40% 40%, rgba(255,255,255,.9), rgba(255,255,255,.15) 70%, rgba(255,255,255,0) 75%);
-     transform:rotate(-22deg);opacity:.85}
-  .gem svg{position:absolute;left:50%;top:50%;width:34px;height:34px;transform:translate(-50%,-50%);
-     filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
+     will-change:transform;z-index:2;display:flex;align-items:center;justify-content:center}
+  .gem .body{position:absolute;inset:1px;border-radius:50%;
+     box-shadow:inset 0 3px 7px rgba(255,255,255,.55), inset 0 -9px 14px rgba(0,0,0,.5),
+                0 3px 6px rgba(0,0,0,.55), 0 0 0 2px rgba(255,255,255,.16)}
+  .gem .rim{position:absolute;inset:5px;border-radius:50%;
+     box-shadow:inset 0 2px 6px rgba(255,255,255,.28), inset 0 -6px 10px rgba(0,0,0,.35);
+     opacity:.9}
+  .gem .gloss{position:absolute;left:14px;top:8px;width:26px;height:14px;border-radius:50%;
+     background:radial-gradient(circle at 40% 40%, rgba(255,255,255,.95), rgba(255,255,255,.15) 70%, rgba(255,255,255,0) 75%);
+     transform:rotate(-24deg);opacity:.9}
+  .gem svg{position:relative;width:32px;height:32px;
+     filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
   .gem.pop{transform:scale(.2);opacity:0}
   .gem.drop{transition:transform .18s ease-in}
 
@@ -156,6 +164,12 @@
 
     <div id="topbar">
       <div class="coin"><i></i><span id="coin">0</span></div>
+      <div id="chest" title="寶箱">
+        <svg viewBox="0 0 24 24"><path d="M3 9h18v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9z" fill="#8a4a12"/>
+          <path d="M3 9h18v3H3z" fill="#c98a34"/>
+          <path d="M2.5 8.2 12 4l9.5 4.2v1.6h-19z" fill="#e9b453"/>
+          <rect x="10.2" y="11.4" width="3.6" height="4.4" rx="1" fill="#ffe9a8"/></svg>
+      </div>
       <div id="menuBtn">MENU</div>
     </div>
 
@@ -198,14 +212,14 @@
       </svg>
       <div id="deck"></div>
       <div class="foe left" id="foe0">
-        <div class="cd"><b>2</b><span>回合</span></div>
+        <div class="cd"><span>回合</span><b>2</b></div>
         <div class="tag">顏良</div>
         <div class="art"><img src="assets/enemy_yanliang.png" alt="顏良"></div>
         <div class="hpwrap"><div class="hpfill"></div></div>
         <div class="hpnum">900 / 900</div>
       </div>
       <div class="foe right" id="foe1">
-        <div class="cd"><b>4</b><span>回合</span></div>
+        <div class="cd"><span>回合</span><b>4</b></div>
         <div class="tag">文醜</div>
         <div class="art"><img src="assets/enemy_wenchou.png" alt="文醜"></div>
         <div class="hpwrap"><div class="hpfill"></div></div>
@@ -282,7 +296,8 @@ function makeTile(type, c, r, fromTop){
   d.className = 'gem';
   d.dataset.type = type;
   const [a,b,cc] = COLORS[type];
-  d.innerHTML = `<div class="body" style="background:radial-gradient(120% 120% at 30% 22%, ${a} 0%, ${b} 55%, ${cc} 100%)"></div>
+  d.innerHTML = `<div class="body" style="background:radial-gradient(120% 120% at 32% 24%, ${a} 0%, ${b} 52%, ${cc} 100%)"></div>
+                 <div class="rim"></div>
                  <div class="gloss"></div>
                  <svg viewBox="0 0 34 34">${SYMBOL[type]}</svg>`;
   d.style.transform = `translate(${posX(c)}px, ${posY(r) + (fromTop||0)}px)`;
@@ -558,7 +573,8 @@ const ROSTER = [
   {name:'關羽', img:'assets/hero_guanyu.png',    lv:5, stars:'★★★★★★', el:'wood'},
   {name:'張飛', img:'assets/hero_zhangfei.png',  lv:5, stars:'★★★★★', el:'fire'},
   {name:'黃忠', img:'assets/hero_huangzhong.png',lv:5, stars:'★★★★★', el:'light'},
-  {name:'馬超', img:'assets/hero_machao.png',    lv:5, stars:'★★★★★', el:'dark'}
+  {name:'馬超', img:'assets/hero_machao.png',    lv:5, stars:'★★★★★', el:'dark'},
+  {name:'諸葛亮', img:'assets/hero_zhuge.png',  lv:5, stars:'★★★★★★', el:'light'}
 ];
 function buildTeam(){
   const wrap = document.getElementById('team');
