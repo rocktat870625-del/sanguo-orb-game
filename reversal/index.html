@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>逆轉三國 · 轉珠</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#12080a;
+    font-family:"PingFang TC","Microsoft JhengHei","Noto Sans CJK TC",system-ui,sans-serif;}
+  #viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0b0507;}
+  #stage{width:480px;height:854px;position:relative;overflow:hidden;transform-origin:center center;
+    background:#1b0d10;box-shadow:0 0 40px rgba(0,0,0,.9);}
+
+  /* ---------- 背景 ---------- */
+  #bg{position:absolute;inset:0;background:url(assets/bg.png) center/cover no-repeat;filter:brightness(.55) saturate(1.15);}
+  #bgTint{position:absolute;inset:0;background:
+     radial-gradient(120% 60% at 50% 12%, rgba(255,150,80,.22), rgba(0,0,0,0) 60%),
+     linear-gradient(180deg, rgba(24,7,12,.55) 0%, rgba(30,10,14,.25) 40%, rgba(10,4,6,.85) 100%);}
+  #lanterns{position:absolute;inset:0;pointer-events:none;
+     background:
+       radial-gradient(38px 38px at 12% 6%, rgba(255,120,70,.55), rgba(255,120,70,0) 70%),
+       radial-gradient(30px 30px at 88% 9%, rgba(255,140,80,.45), rgba(255,140,80,0) 70%);}
+
+  /* ---------- 頂欄 ---------- */
+  #topbar{position:absolute;left:0;right:0;top:0;height:46px;display:flex;align-items:center;padding:0 12px;z-index:20}
+  .coin{display:flex;align-items:center;gap:6px;color:#ffe9a8;font-weight:800;font-size:15px;
+     text-shadow:0 2px 3px rgba(0,0,0,.9)}
+  .coin i{width:20px;height:20px;border-radius:50%;display:block;
+     background:radial-gradient(circle at 35% 30%, #ffe9a8, #d8a127 60%, #8c5f10 100%);
+     box-shadow:0 0 6px rgba(255,200,90,.6), inset 0 -1px 2px rgba(0,0,0,.4)}
+  #menuBtn{margin-left:auto;color:#fff;font-weight:900;font-size:16px;letter-spacing:1px;
+     text-shadow:0 2px 0 #000,0 0 8px rgba(0,0,0,.8);cursor:pointer;
+     padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.25);
+     background:linear-gradient(180deg, rgba(255,255,255,.16), rgba(0,0,0,.25))}
+
+  /* ---------- 戰場 ---------- */
+  #battle{position:absolute;left:0;right:0;top:46px;height:252px;z-index:5;overflow:hidden}
+  #scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+  #deck{position:absolute;left:0;right:0;bottom:0;height:58px;
+     background:
+      repeating-linear-gradient(90deg, rgba(0,0,0,.35) 0 2px, rgba(255,255,255,0) 2px 26px),
+      linear-gradient(180deg,#6b3a22,#3a1c11 70%,#22100a);
+     border-top:2px solid rgba(255,190,120,.35);
+     box-shadow:0 -6px 14px rgba(0,0,0,.55) inset;}
+  #deck:before{content:"";position:absolute;left:0;right:0;top:-14px;height:14px;
+     background:linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.45));
+
+  }
+
+  .foe{position:absolute;bottom:44px;width:150px;text-align:center;z-index:6}
+  .foe.left{left:26px}
+  .foe.right{right:22px}
+  .foe .art{position:relative;display:flex;justify-content:center;align-items:flex-end;height:132px;margin-top:24px}
+  .foe .art img{height:132px;filter:drop-shadow(0 8px 10px rgba(0,0,0,.75))}
+  .foe.right .art img{height:138px}
+  .foe.hit .art img{animation:hitShake .32s ease}
+  @keyframes hitShake{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-6px) rotate(-2deg)}75%{transform:translateX(6px) rotate(2deg)}}
+  .cd{position:absolute;top:-20px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;z-index:3}
+  .cd b{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+     font-size:16px;color:#fff;font-weight:900;
+     background:radial-gradient(circle at 35% 30%, #ff8a5c, #b8231c 65%, #65100c);
+     border:2px solid rgba(255,220,180,.85);box-shadow:0 0 10px rgba(255,80,40,.7),0 3px 4px rgba(0,0,0,.7)}
+  .cd span{font-size:10px;color:#ffd9b0;font-weight:700;margin-top:2px;text-shadow:0 1px 2px #000}
+  .foe .hpwrap{position:relative;margin:6px auto 0;width:126px;height:11px;border-radius:6px;
+     background:#2a0b0b;border:1px solid rgba(255,190,150,.35);overflow:hidden;
+     box-shadow:0 2px 4px rgba(0,0,0,.6) inset}
+  .foe .hpfill{height:100%;width:100%;border-radius:6px;
+     background:linear-gradient(180deg,#ff6a53,#c31f16 60%,#7c0d08);transition:width .35s ease}
+  .foe .hpnum{font-size:10.5px;color:#fff;font-weight:700;margin-top:2px;text-shadow:0 1px 2px #000}
+  .foe .tag{position:absolute;top:32px;left:-6px;padding:3px 5px;border-radius:4px;
+     font-size:12px;color:#fff;font-weight:800;letter-spacing:2px;writing-mode:vertical-rl;
+     background:linear-gradient(180deg, rgba(201,58,44,.95), rgba(110,20,16,.95));
+     border:1px solid rgba(255,210,170,.7);box-shadow:0 3px 6px rgba(0,0,0,.6)}
+
+  #dmgLayer{position:absolute;inset:0;pointer-events:none;z-index:18}
+
+  /* ---------- 隊伍 ---------- */
+  #team{position:absolute;left:0;right:0;top:298px;height:110px;display:flex;justify-content:center;
+     gap:6px;padding:0 10px;z-index:8}
+  .card{position:relative;width:84px;height:106px;border-radius:9px;overflow:hidden;
+     background:#160a0c;border:2px solid #b98b3a;
+     box-shadow:0 3px 8px rgba(0,0,0,.7), inset 0 0 0 1px rgba(255,230,180,.25)}
+  .card img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 8%}
+  .card .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.85) 100%)}
+  .card .lv{position:absolute;left:5px;bottom:16px;font-size:9.5px;color:#ffe9b8;font-weight:800;
+     text-shadow:0 1px 2px #000}
+  .card .stars{position:absolute;left:5px;right:5px;bottom:5px;font-size:8.5px;color:#ffd25a;letter-spacing:.5px;
+     text-shadow:0 1px 2px #000;white-space:nowrap;overflow:hidden}
+
+  /* ---------- 血條 ---------- */
+  #hpbar{position:absolute;left:12px;right:12px;top:414px;height:26px;display:flex;align-items:center;gap:6px;z-index:9}
+  #hpbar .hico{width:22px;height:20px;flex:0 0 auto;filter:drop-shadow(0 0 6px rgba(255,90,160,.7))}
+  #hptrack{position:relative;flex:1;height:20px;border-radius:10px;background:#2a0a16;
+     border:1px solid rgba(255,170,210,.45);overflow:hidden;box-shadow:0 2px 5px rgba(0,0,0,.6) inset}
+  #hpfill{position:absolute;inset:0;width:100%;border-radius:10px;
+     background:linear-gradient(180deg,#ff79c6,#c2237f 55%,#87104f);transition:width .35s ease}
+  #hptext{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+     font-size:12.5px;font-weight:900;color:#fff;text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.8);letter-spacing:.5px}
+
+  /* ---------- 盤面 ---------- */
+  #boardPanel{position:absolute;left:12px;top:446px;width:456px;height:392px;border-radius:12px;z-index:10;
+     padding:8px;border:3px solid #c59a4a;
+     background:
+       repeating-linear-gradient(90deg, rgba(0,0,0,.22) 0 3px, rgba(255,255,255,0) 3px 28px),
+       linear-gradient(180deg,#6a2f1c,#4a1f11 55%,#33150c);
+     box-shadow:0 10px 24px rgba(0,0,0,.75), inset 0 0 24px rgba(0,0,0,.7)}
+  #board{position:relative;width:440px;height:370px;overflow:hidden;border-radius:10px}
+  .cell{position:absolute;width:70px;height:70px;border-radius:14px;
+     background:linear-gradient(180deg,rgba(0,0,0,.45),rgba(0,0,0,.62));
+     box-shadow:inset 0 2px 6px rgba(0,0,0,.8), inset 0 -1px 0 rgba(255,200,150,.12)}
+  .gem{position:absolute;width:70px;height:70px;border-radius:14px;
+     transition:transform .16s cubic-bezier(.3,1.4,.5,1), opacity .18s ease;
+     will-change:transform;z-index:2}
+  .gem .body{position:absolute;inset:2px;border-radius:13px;
+     box-shadow:inset 0 3px 6px rgba(255,255,255,.55), inset 0 -6px 10px rgba(0,0,0,.45), 0 2px 5px rgba(0,0,0,.55)}
+  .gem .gloss{position:absolute;left:9px;top:7px;width:24px;height:15px;border-radius:50%;
+     background:radial-gradient(circle at 40% 40%, rgba(255,255,255,.9), rgba(255,255,255,.15) 70%, rgba(255,255,255,0) 75%);
+     transform:rotate(-22deg);opacity:.85}
+  .gem svg{position:absolute;left:50%;top:50%;width:34px;height:34px;transform:translate(-50%,-50%);
+     filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
+  .gem.pop{transform:scale(.2);opacity:0}
+  .gem.drop{transition:transform .18s ease-in}
+
+  /* ---------- 特效 ---------- */
+  #fx{position:absolute;inset:0;pointer-events:none;z-index:16}
+  .combo{position:absolute;left:50%;top:600px;transform:translate(-50%,-50%) scale(.4);opacity:0;
+     font-size:44px;font-weight:900;color:#fff;letter-spacing:2px;
+     text-shadow:0 3px 0 #7a2b00,0 0 18px rgba(255,180,60,.95),0 0 40px rgba(255,120,0,.7);
+     -webkit-text-stroke:2px #b4531a;transition:transform .2s ease-out, opacity .25s}
+  .combo.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  .dmg{position:absolute;font-size:22px;font-weight:900;color:#fff;
+     text-shadow:0 2px 0 #7d1010,0 0 10px rgba(255,80,60,.9);animation:floatUp .9s ease-out forwards}
+  @keyframes floatUp{0%{opacity:0;transform:translateY(6px) scale(.8)}20%{opacity:1;transform:translateY(-4px) scale(1.15)}100%{opacity:0;transform:translateY(-46px) scale(1)}}
+  .heal{color:#a8ffb0;text-shadow:0 2px 0 #0d5b1a,0 0 10px rgba(90,255,140,.9)}
+
+  #overlay{position:absolute;inset:0;z-index:30;display:none;align-items:center;justify-content:center;
+     flex-direction:column;gap:16px;background:rgba(8,3,5,.82);backdrop-filter:blur(2px)}
+  #overlay.show{display:flex}
+  #ovTitle{font-size:38px;font-weight:900;color:#ffd77a;letter-spacing:6px;
+     text-shadow:0 3px 0 #7a3a00,0 0 24px rgba(255,170,60,.8)}
+  #ovSub{font-size:14px;color:#ffdcb0;letter-spacing:1px}
+  #ovBtn{margin-top:8px;padding:12px 34px;border-radius:30px;font-size:16px;font-weight:900;color:#4a1c00;
+     background:linear-gradient(180deg,#ffe6a5,#e8aa3c 60%,#b9761c);border:2px solid #fff2cc;cursor:pointer;
+     box-shadow:0 6px 0 #6d3f08,0 10px 20px rgba(0,0,0,.6)}
+  #ovBtn:active{transform:translateY(3px);box-shadow:0 3px 0 #6d3f08}
+
+  #hint{position:absolute;left:0;right:0;bottom:2px;text-align:center;font-size:10px;color:rgba(255,225,190,.55);
+     letter-spacing:1px;z-index:12}
+</style>
+</head>
+<body>
+<div id="viewport">
+  <div id="stage">
+    <div id="bg"></div><div id="bgTint"></div><div id="lanterns"></div>
+
+    <div id="topbar">
+      <div class="coin"><i></i><span id="coin">0</span></div>
+      <div id="menuBtn">MENU</div>
+    </div>
+
+    <div id="battle">
+      <svg id="scene" viewBox="0 0 480 252" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#3b1524"/><stop offset=".55" stop-color="#23111a"/><stop offset="1" stop-color="#12070b"/>
+          </linearGradient>
+          <radialGradient id="moon" cx=".5" cy=".5" r=".5">
+            <stop offset="0" stop-color="#ffd9a0" stop-opacity=".9"/><stop offset=".45" stop-color="#ff9a5a" stop-opacity=".35"/><stop offset="1" stop-color="#ff9a5a" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect width="480" height="252" fill="url(#sky)"/>
+        <circle cx="392" cy="38" r="52" fill="url(#moon)"/>
+        <circle cx="392" cy="38" r="15" fill="#ffe6bd" opacity=".85"/>
+        <path d="M0 168 L60 118 L120 168 Z" fill="#1a0a11" opacity=".9"/>
+        <path d="M96 170 L186 108 L268 170 Z" fill="#210d16" opacity=".9"/>
+        <path d="M300 172 L372 126 L452 172 Z" fill="#1a0a11" opacity=".9"/>
+        <g fill="#2a1219">
+          <rect x="0" y="160" width="480" height="46"/>
+          <rect x="18" y="146" width="26" height="16"/><rect x="70" y="146" width="26" height="16"/>
+          <rect x="122" y="146" width="26" height="16"/><rect x="174" y="146" width="26" height="16"/>
+          <rect x="226" y="146" width="26" height="16"/><rect x="278" y="146" width="26" height="16"/>
+          <rect x="330" y="146" width="26" height="16"/><rect x="382" y="146" width="26" height="16"/><rect x="434" y="146" width="26" height="16"/>
+        </g>
+        <g opacity=".9">
+          <rect x="200" y="96" width="80" height="70" fill="#30151d"/>
+          <path d="M188 100 L240 66 L292 100 Z" fill="#3d1b24"/>
+          <rect x="216" y="120" width="48" height="46" fill="#16080d"/>
+        </g>
+        <g stroke="#4a2029" stroke-width="2">
+          <line x1="60" y1="196" x2="60" y2="150"/><line x1="420" y1="196" x2="420" y2="150"/>
+        </g>
+        <g>
+          <ellipse cx="60" cy="150" rx="9" ry="12" fill="#d8452f"/><ellipse cx="420" cy="150" rx="9" ry="12" fill="#d8452f"/>
+          <circle cx="60" cy="150" r="16" fill="#ff9a5a" opacity=".18"/><circle cx="420" cy="150" r="16" fill="#ff9a5a" opacity=".18"/>
+        </g>
+        <rect y="206" width="480" height="46" fill="#150a0e" opacity=".7"/>
+      </svg>
+      <div id="deck"></div>
+      <div class="foe left" id="foe0">
+        <div class="cd"><b>2</b><span>回合</span></div>
+        <div class="tag">顏良</div>
+        <div class="art"><img src="assets/enemy_yanliang.png" alt="顏良"></div>
+        <div class="hpwrap"><div class="hpfill"></div></div>
+        <div class="hpnum">900 / 900</div>
+      </div>
+      <div class="foe right" id="foe1">
+        <div class="cd"><b>4</b><span>回合</span></div>
+        <div class="tag">文醜</div>
+        <div class="art"><img src="assets/enemy_wenchou.png" alt="文醜"></div>
+        <div class="hpwrap"><div class="hpfill"></div></div>
+        <div class="hpnum">1100 / 1100</div>
+      </div>
+    </div>
+
+    <div id="team"></div>
+
+    <div id="hpbar">
+      <svg class="hico" viewBox="0 0 22 20"><defs><radialGradient id="hg" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffb8dc"/><stop offset=".55" stop-color="#e04a95"/><stop offset="1" stop-color="#8a1150"/></radialGradient></defs><path d="M11 19.2C3 13.4 1 10.6 1 7.2 1 4 3.2 1.8 6.2 1.8c1.9 0 3.6 1 4.8 2.6 1.2-1.6 2.9-2.6 4.8-2.6 3 0 5.2 2.2 5.2 5.4 0 3.4-2 6.2-10 12z" fill="url(#hg)" stroke="#ffd9ec" stroke-width=".8"/></svg>
+      <div id="hptrack"><div id="hpfill"></div><div id="hptext">5102 / 5102（100%）</div></div>
+    </div>
+
+    <div id="boardPanel"><div id="board"></div></div>
+    <div id="fx"></div>
+    <div id="hint">拖動符石 · 相鄰互換 · 三顆以上連線即消除</div>
+
+    <div id="overlay">
+      <div id="ovTitle">勝利</div>
+      <div id="ovSub"></div>
+      <div id="ovBtn">再來一局</div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= 基礎設定 ================= */
+const COLS = 6, ROWS = 5, CELL = 70, GAP = 4;
+const TYPES = ['fire','water','wood','light','dark','heart'];
+const COLORS = {
+  fire : ['#ff8b5e','#e0362b','#8d0f0c'],
+  water: ['#8fd8ff','#2b8fe0','#0b3f7d'],
+  wood : ['#a8e86a','#42a63c','#12511a'],
+  light: ['#ffe89a','#f2bb26','#8a5b06'],
+  dark : ['#cf9bff','#8a4bd6','#3d1466'],
+  heart: ['#ffb3d6','#e0428f','#7d0f47']
+};
+const SYMBOL = {
+  fire : '<path d="M17 3c6 7 9 10 9 15a9 9 0 0 1-18 0c0-4 2-6 4-8 1 3 2 4 4 5-1-5 0-8 1-12z" fill="#fff" opacity=".95"/>',
+  water: '<path d="M17 3c5 8 9 11 9 16a9 9 0 0 1-18 0c0-5 4-8 9-16z" fill="#fff" opacity=".95"/>',
+  wood : '<path d="M17 30C6 26 4 17 8 8c9 0 15 6 15 16 0 2 0 4-1 6h-5z" fill="#fff" opacity=".95"/><path d="M17 30c0-7-3-12-7-16" stroke="#2b6b1e" stroke-width="2" fill="none" opacity=".5"/>',
+  light: '<path d="M17 1.5l3.1 8.3 8.4-3.5-5 7.4 7.5 4.5-8.7 1.3 1.3 8.7-4.5-7.5-7.4 5 3.5-8.4-8.3-3.1 8.3-3.1-3.5-8.4 7.4 5 4.5-7.5-1.3 8.7 8.7-1.3-7.5 4.5 5 7.4-8.4-3.5z" fill="#fff" opacity=".96"/><circle cx="17" cy="17" r="5" fill="#f7c34a"/><circle cx="17" cy="17" r="2.2" fill="#fff" opacity=".9"/>',
+  dark : '<g fill="#fff" opacity=".95"><circle cx="17" cy="8.4" r="5"/><circle cx="17" cy="25.6" r="5"/><circle cx="9" cy="12.7" r="5"/><circle cx="25" cy="12.7" r="5"/><circle cx="9" cy="21.3" r="5"/><circle cx="25" cy="21.3" r="5"/></g><circle cx="17" cy="17" r="4.6" fill="#7a35c9"/>',
+  heart: '<path d="M17 29C7 21 2 16 2 11a7 7 0 0 1 15-2 7 7 0 0 1 15 2c0 5-5 10-15 18z" fill="#fff" opacity=".96"/>'
+};
+
+/* ================= 狀態 ================= */
+let board = [], tiles = [], busy = false, dragging = false;
+let headCell = -1, lastCell = -1;
+let teamHP = 5102, teamMax = 5102, coin = 0;
+const foes = [
+  {name:'顏良', hp:900, max:900, atk:58, cd:2, maxcd:2, el:'foe0'},
+  {name:'文醜', hp:1100, max:1100, atk:74, cd:4, maxcd:4, el:'foe1'}
+];
+const boardEl = document.getElementById('board');
+const fxEl = document.getElementById('fx');
+
+/* ================= 縮放適配 ================= */
+function fit(){
+  const s = Math.min(window.innerWidth/480, window.innerHeight/854);
+  document.getElementById('stage').style.transform = `scale(${s})`;
+}
+window.addEventListener('resize', fit); fit();
+
+/* ================= 建立盤面 ================= */
+const rand = () => TYPES[Math.floor(Math.random()*TYPES.length)];
+const idx = (c,r) => r*COLS+c;
+const posX = c => c*(CELL+GAP);
+const posY = r => r*(CELL+GAP);
+
+function makeTile(type, c, r, fromTop){
+  const d = document.createElement('div');
+  d.className = 'gem';
+  d.dataset.type = type;
+  const [a,b,cc] = COLORS[type];
+  d.innerHTML = `<div class="body" style="background:radial-gradient(120% 120% at 30% 22%, ${a} 0%, ${b} 55%, ${cc} 100%)"></div>
+                 <div class="gloss"></div>
+                 <svg viewBox="0 0 34 34">${SYMBOL[type]}</svg>`;
+  d.style.transform = `translate(${posX(c)}px, ${posY(r) + (fromTop||0)}px)`;
+  boardEl.appendChild(d);
+  return d;
+}
+
+function newBoard(){
+  boardEl.innerHTML = '';
+  tiles = [];
+  board = new Array(COLS*ROWS).fill(null);
+  // 格子底
+  for (let r=0;r<ROWS;r++) for (let c=0;c<COLS;c++){
+    const cell = document.createElement('div');
+    cell.className = 'cell';
+    cell.style.transform = `translate(${posX(c)}px, ${posY(r)}px)`;
+    boardEl.appendChild(cell);
+  }
+  // 珠子（避免一開始就三連）
+  for (let r=0;r<ROWS;r++) for (let c=0;c<COLS;c++){
+    let t, guard = 0;
+    do { t = rand(); guard++; } while (guard < 40 && createsMatch(c, r, t));
+    board[idx(c,r)] = t;
+    tiles[idx(c,r)] = makeTile(t, c, r, 0);
+  }
+}
+function typeAt(c,r){ return board[idx(c,r)]; }
+function createsMatch(c,r,t){
+  if (c>=2 && typeAt(c-1,r)===t && typeAt(c-2,r)===t) return true;
+  if (r>=2 && typeAt(c,r-1)===t && typeAt(c,r-2)===t) return true;
+  return false;
+}
+
+/* ================= 位置更新 ================= */
+function place(i, animate=true){
+  const c = i%COLS, r = (i-c)/COLS;
+  const t = tiles[i];
+  if (!t) return;
+  if (!animate) t.style.transition = 'none';
+  t.style.transform = `translate(${posX(c)}px, ${posY(r)}px)`;
+  if (!animate) requestAnimationFrame(()=>{ t.style.transition=''; });
+}
+
+/* ================= 交換 ================= */
+function swapCells(a, b){
+  const ta = board[a], tb = board[b];
+  board[a] = tb; board[b] = ta;
+  const g = tiles[a]; tiles[a] = tiles[b]; tiles[b] = g;
+  place(a); place(b);
+}
+
+function cellFromPoint(x, y){
+  const rect = boardEl.getBoundingClientRect();
+  const scale = rect.width / 440;
+  const lx = (x - rect.left)/scale, ly = (y - rect.top)/scale;
+  const c = Math.floor(lx/(CELL+GAP)), r = Math.floor(ly/(CELL+GAP));
+  if (c<0||c>=COLS||r<0||r>=ROWS) return -1;
+  // 落在縫隙也算最近格
+  return idx(c,r);
+}
+
+boardEl.addEventListener('pointerdown', e=>{
+  if (busy) return;
+  const cell = cellFromPoint(e.clientX, e.clientY);
+  if (cell < 0) return;
+  dragging = true; headCell = cell; lastCell = cell;
+  boardEl.setPointerCapture(e.pointerId);
+});
+boardEl.addEventListener('pointermove', e=>{
+  if (!dragging || busy) return;
+  const cell = cellFromPoint(e.clientX, e.clientY);
+  if (cell < 0 || cell === lastCell) return;
+  const lc = lastCell%COLS, lr = (lastCell-lc)/COLS;
+  const nc = cell%COLS, nr = (cell-nc)/COLS;
+  if (Math.abs(lc-nc) + Math.abs(lr-nr) !== 1) { lastCell = cell; return; }
+  swapCells(lastCell, cell);
+  lastCell = cell;
+});
+boardEl.addEventListener('pointerup', e=>{
+  if (!dragging) return;
+  dragging = false;
+  if (lastCell !== headCell) resolve();
+});
+boardEl.addEventListener('pointercancel', ()=>{ dragging=false; });
+
+/* ================= 消除 ================= */
+function findMatches(){
+  const hit = new Set();
+  for (let r=0;r<ROWS;r++){
+    let run = 1;
+    for (let c=1;c<=COLS;c++){
+      const same = c<COLS && board[idx(c,r)] && board[idx(c,r)] === board[idx(c-1,r)];
+      if (same) run++;
+      else {
+        if (run>=3) for (let k=c-run;k<c;k++) hit.add(idx(k,r));
+        run = 1;
+      }
+    }
+  }
+  for (let c=0;c<COLS;c++){
+    let run = 1;
+    for (let r=1;r<=ROWS;r++){
+      const same = r<ROWS && board[idx(c,r)] && board[idx(c,r)] === board[idx(c,r-1)];
+      if (same) run++;
+      else {
+        if (run>=3) for (let k=r-run;k<r;k++) hit.add(idx(c,k));
+        run = 1;
+      }
+    }
+  }
+  return [...hit];
+}
+
+const wait = ms => new Promise(res=>setTimeout(res, ms));
+
+async function resolve(){
+  if (busy) return;
+  busy = true;
+  let combo = 0, totalDmg = 0, totalHeal = 0;
+  while (true){
+    const m = findMatches();
+    if (!m.length) break;
+    combo++;
+
+    const count = {fire:0,water:0,wood:0,light:0,dark:0,heart:0};
+    m.forEach(i=>{ count[board[i]]++; });
+
+    m.forEach(i=>{
+      tiles[i].classList.add('pop');
+      setTimeout(()=>{ if (tiles[i]) tiles[i].style.opacity = 0; }, 160);
+    });
+
+    const per = 18 * combo;
+    let dmg = 0, heal = 0;
+    Object.keys(count).forEach(k=>{
+      const n = count[k];
+      if (!n) return;
+      if (k === 'heart') heal += n * 32;
+      else dmg += n * per;
+    });
+    totalDmg += dmg; totalHeal += heal;
+
+    showCombo(combo, m.length);
+    if (heal) healTeam(heal);
+    if (dmg) hitFoes(dmg);
+
+    await wait(200);
+
+    m.forEach(i=>{ board[i] = null; boardEl.removeChild(tiles[i]); tiles[i] = null; });
+
+    // 下落
+    for (let c=0;c<COLS;c++){
+      let write = ROWS-1;
+      for (let r=ROWS-1;r>=0;r--){
+        const i = idx(c,r);
+        if (board[i]){
+          if (write !== r){
+            const j = idx(c,write);
+            board[j] = board[i]; tiles[j] = tiles[i];
+            board[i] = null; tiles[i] = null;
+            place(j);
+          }
+          write--;
+        }
+      }
+      let above = -1;
+      for (let r=write;r>=0;r--){
+        const t = rand();
+        board[idx(c,r)] = t;
+        const g = makeTile(t, c, r, above*(CELL+GAP) - 90);
+        tiles[idx(c,r)] = g;
+        requestAnimationFrame(()=>place(idx(c,r)));
+        above--;
+      }
+    }
+    await wait(230);
+  }
+
+  if (combo > 0){
+    // 敵人反擊倒數
+    await wait(260);
+    enemyTurn();
+  }
+  busy = false;
+  checkEnd();
+}
+
+/* ================= 特效 ================= */
+function showCombo(n, orbs){
+  let el = document.querySelector('.combo');
+  if (!el){ el = document.createElement('div'); el.className='combo'; fxEl.appendChild(el); }
+  el.textContent = n>1 ? `Combo ×${n}` : `${orbs} 連擊`;
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(()=>el.classList.remove('show'), 700);
+}
+
+function hitFoes(dmg){
+  const alive = foes.filter(f=>f.hp>0);
+  if (!alive.length) return;
+  const target = alive[0];
+  target.hp = Math.max(0, target.hp - dmg);
+  updateFoes();
+  const el = document.getElementById(target.el);
+  el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit');
+  popDamage(el, dmg);
+  if (alive.length>1 && target.hp===0) {
+    const second = foes.find(f=>f.hp>0);
+    if (second){ second.hp = Math.max(0, second.hp - Math.round(dmg*0.35)); updateFoes(); }
+  }
+}
+function popDamage(foeEl, val){
+  const rect = foeEl.getBoundingClientRect(), stage = document.getElementById('stage').getBoundingClientRect();
+  const scale = stage.width/480;
+  const d = document.createElement('div');
+  d.className = 'dmg';
+  d.textContent = '-' + val;
+  d.style.left = ((rect.left - stage.left)/scale + rect.width/2 - 14) + 'px';
+  d.style.top  = ((rect.top - stage.top)/scale + 40) + 'px';
+  fxEl.appendChild(d);
+  setTimeout(()=>d.remove(), 950);
+}
+function healTeam(v){
+  teamHP = Math.min(teamMax, teamHP + v);
+  updateHP();
+  const d = document.createElement('div');
+  d.className = 'dmg heal';
+  d.textContent = '+' + v;
+  d.style.left = '210px'; d.style.top = '560px';
+  fxEl.appendChild(d);
+  setTimeout(()=>d.remove(), 950);
+}
+
+/* ================= 敵人回合 ================= */
+function enemyTurn(){
+  foes.forEach(f=>{
+    if (f.hp <= 0) return;
+    f.cd--;
+    if (f.cd <= 0){
+      f.cd = f.maxcd;
+      teamHP = Math.max(0, teamHP - f.atk);
+      updateHP();
+      const st = document.getElementById('stage');
+      st.animate([{transform:st.style.transform+' translateY(0)'},
+                  {transform:st.style.transform+' translateY(4px)'},
+                  {transform:st.style.transform+' translateY(0)'}], {duration:220});
+      const el = document.getElementById(f.el);
+      popDamage(el, f.atk);
+    }
+  });
+  updateFoes();
+}
+
+/* ================= 更新 UI ================= */
+function updateFoes(){
+  foes.forEach(f=>{
+    const el = document.getElementById(f.el);
+    el.querySelector('.hpfill').style.width = (f.hp/f.max*100) + '%';
+    el.querySelector('.hpnum').textContent = `${f.hp} / ${f.max}`;
+    el.querySelector('.cd b').textContent = f.cd;
+    el.style.opacity = f.hp>0 ? 1 : .35;
+  });
+}
+function updateHP(){
+  const p = Math.max(0, teamHP/teamMax*100);
+  document.getElementById('hpfill').style.width = p + '%';
+  document.getElementById('hptext').textContent = `${teamHP} / ${teamMax}（${Math.round(p)}%）`;
+}
+
+/* ================= 隊伍 ================= */
+const ROSTER = [
+  {name:'趙雲', img:'assets/hero_zhaoyun.png',   lv:5, stars:'★★★★★', el:'water'},
+  {name:'關羽', img:'assets/hero_guanyu.png',    lv:5, stars:'★★★★★★', el:'wood'},
+  {name:'張飛', img:'assets/hero_zhangfei.png',  lv:5, stars:'★★★★★', el:'fire'},
+  {name:'黃忠', img:'assets/hero_huangzhong.png',lv:5, stars:'★★★★★', el:'light'},
+  {name:'馬超', img:'assets/hero_machao.png',    lv:5, stars:'★★★★★', el:'dark'}
+];
+function buildTeam(){
+  const wrap = document.getElementById('team');
+  wrap.innerHTML = '';
+  ROSTER.forEach(h=>{
+    const d = document.createElement('div');
+    d.className = 'card';
+    d.style.borderColor = COLORS[h.el][1];
+    d.innerHTML = `<img src="${h.img}" alt="${h.name}"><div class="shade"></div>
+      <div class="lv">Lv ${h.lv}</div><div class="stars">${h.stars}</div>`;
+    wrap.appendChild(d);
+  });
+}
+
+/* ================= 結束 / 重開 ================= */
+function checkEnd(){
+  if (foes.every(f=>f.hp<=0)){
+    coin += 60; document.getElementById('coin').textContent = coin;
+    showOverlay('勝利', '第 1 關 · 白馬坡 突破！獲得金幣 60', '再來一局');
+  } else if (teamHP <= 0){
+    showOverlay('戰敗', '隊伍士氣耗盡，再試一次', '重新挑戰');
+  }
+}
+function showOverlay(title, sub, btn){
+  document.getElementById('ovTitle').textContent = title;
+  document.getElementById('ovSub').textContent = sub;
+  document.getElementById('ovBtn').textContent = btn;
+  document.getElementById('overlay').classList.add('show');
+}
+document.getElementById('ovBtn').addEventListener('click', ()=>{
+  document.getElementById('overlay').classList.remove('show');
+  startGame();
+});
+document.getElementById('menuBtn').addEventListener('click', ()=>{
+  if (busy) return;
+  showOverlay('選單', '拖動符石消除，三顆以上連線', '繼續');
+});
+
+/* ================= 開始 ================= */
+function startGame(){
+  busy = false; dragging = false;
+  teamHP = teamMax;
+  foes[0].hp = foes[0].max; foes[0].cd = foes[0].maxcd;
+  foes[1].hp = foes[1].max; foes[1].cd = foes[1].maxcd;
+  fxEl.querySelectorAll('.dmg,.combo').forEach(n=>n.remove());
+  newBoard(); updateFoes(); updateHP();
+}
+buildTeam();
+startGame();
+
+/* 供測試/除錯用 */
+window.SG = {
+  COLS, ROWS, CELL, GAP,
+  get board(){ return board.slice(); },
+  get busy(){ return busy; },
+  cellCenter(c, r){
+    const b = boardEl.getBoundingClientRect();
+    const s = b.width / 440;
+    return { x: b.left + (c*(CELL+GAP) + CELL/2)*s, y: b.top + (r*(CELL+GAP) + CELL/2)*s };
+  }
+};
+</script>
+</body>
+</html>
