@@ -56,7 +56,7 @@
   .foe.right .art img{height:138px}
   .foe.hit .art img{animation:hitShake .32s ease}
   @keyframes hitShake{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-6px) rotate(-2deg)}75%{transform:translateX(6px) rotate(2deg)}}
-  .cd{position:absolute;top:-20px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;z-index:3}
+  .cd{position:absolute;top:-26px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;z-index:3}
   .cd b{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;
      font-size:16px;color:#fff;font-weight:900;
      background:radial-gradient(circle at 35% 30%, #ff8a5c, #b8231c 65%, #65100c);
@@ -124,10 +124,10 @@
 
   /* ---------- 特效 ---------- */
   #fx{position:absolute;inset:0;pointer-events:none;z-index:16}
-  .combo{position:absolute;left:50%;top:600px;transform:translate(-50%,-50%) scale(.4);opacity:0;
-     font-size:44px;font-weight:900;color:#fff;letter-spacing:2px;
-     text-shadow:0 3px 0 #7a2b00,0 0 18px rgba(255,180,60,.95),0 0 40px rgba(255,120,0,.7);
-     -webkit-text-stroke:2px #b4531a;transition:transform .2s ease-out, opacity .25s}
+  .combo{position:absolute;left:50%;top:610px;transform:translate(-50%,-50%) scale(.4);opacity:0;
+     font-size:46px;font-weight:900;letter-spacing:3px;color:#fffbe6;
+     text-shadow:0 4px 0 #7a2b00,0 0 22px rgba(255,190,70,.95),0 0 48px rgba(255,120,0,.7);
+     -webkit-text-stroke:3px #a8480c;transition:transform .2s cubic-bezier(.2,1.6,.4,1), opacity .2s}
   .combo.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
   .dmg{position:absolute;font-size:22px;font-weight:900;color:#fff;
      text-shadow:0 2px 0 #7d1010,0 0 10px rgba(255,80,60,.9);animation:floatUp .9s ease-out forwards}
