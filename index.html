@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>三国逆转 · 转珠大战</title>
+    <link rel="shortcut icon" href="TemplateData/favicon.ico">
+    <link rel="stylesheet" href="TemplateData/style.css">
+    <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+    <style>
+      html, body { margin:0; padding:0; width:100%; height:100%; background:#070507; overflow:hidden; }
+      body { display:flex; align-items:center; justify-content:center; }
+      #unity-container { position:relative; background:#070507;
+        /* 9:16 画面，完整等比缩放，两边/上下留黑边，绝不裁切 */
+        width: min(100vw, 56.25vh); height: min(177.7778vw, 100vh); }
+      #unity-canvas { display:block; width:100% !important; height:100% !important; background:#070507; }
+      #unity-loading-bar { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+        width:60%; text-align:center; }
+      #unity-footer { display:none; }
+      #unity-warning { position:absolute; top:0; left:0; width:100%; }
+    </style>
+  </head>
+  <body>
+    <div id="unity-container">
+      <canvas id="unity-canvas" width=720 height=1280 tabindex="-1"></canvas>
+      <div id="unity-loading-bar">
+        <div id="unity-logo"></div>
+        <div id="unity-progress-bar-empty"><div id="unity-progress-bar-full"></div></div>
+      </div>
+      <div id="unity-warning"> </div>
+    </div>
+    <script>
+      var container = document.querySelector("#unity-container");
+      var canvas = document.querySelector("#unity-canvas");
+      var loadingBar = document.querySelector("#unity-loading-bar");
+      var progressBarFull = document.querySelector("#unity-progress-bar-full");
+      var warningBanner = document.querySelector("#unity-warning");
+
+      function unityShowBanner(msg, type) {
+        function updateBannerVisibility() {
+          warningBanner.style.display = warningBanner.children.length ? 'block' : 'none';
+        }
+        var div = document.createElement('div'); div.innerHTML = msg; warningBanner.appendChild(div);
+        if (type == 'error') div.style = 'background: red; padding: 10px;';
+        else { if (type == 'warning') div.style = 'background: yellow; padding: 10px;';
+          setTimeout(function() { warningBanner.removeChild(div); updateBannerVisibility(); }, 5000); }
+        updateBannerVisibility();
+      }
+
+      var buildUrl = "Build";
+      var config = {
+        dataUrl: buildUrl + "/SanguoWebGL.data",
+        frameworkUrl: buildUrl + "/SanguoWebGL.framework.js",
+        codeUrl: buildUrl + "/SanguoWebGL.wasm",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "Sanguo",
+        productName: "三国逆转",
+        productVersion: "1.0",
+        showBanner: unityShowBanner,
+      };
+
+      // canvas 尺寸完全交给 CSS 的 min(100vw, 56.25vh) 等比控制，禁止引擎改写
+      config.matchWebGLToCanvasSize = false;
+      config.devicePixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+
+      loadingBar.style.display = "block";
+      var script = document.createElement("script");
+      script.src = buildUrl + "/SanguoWebGL.loader.js";
+      script.onload = () => {
+        createUnityInstance(canvas, config, (progress) => {
+          progressBarFull.style.width = 100 * progress + "%";
+        }).then((unityInstance) => {
+          window.unityInstance = unityInstance;
+          loadingBar.style.display = "none";
+        }).catch((message) => { alert(message); });
+      };
+      document.body.appendChild(script);
+    </script>
+  </body>
+</html>
