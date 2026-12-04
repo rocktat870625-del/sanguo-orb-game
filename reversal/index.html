@@ -582,19 +582,22 @@ function checkEnd(){
     showOverlay('戰敗', '隊伍士氣耗盡，再試一次', '重新挑戰');
   }
 }
-function showOverlay(title, sub, btn){
+let ovMode = 'restart';
+function showOverlay(title, sub, btn, mode){
   document.getElementById('ovTitle').textContent = title;
   document.getElementById('ovSub').textContent = sub;
   document.getElementById('ovBtn').textContent = btn;
+  ovMode = mode || 'restart';
   document.getElementById('overlay').classList.add('show');
 }
 document.getElementById('ovBtn').addEventListener('click', ()=>{
   document.getElementById('overlay').classList.remove('show');
+  if (ovMode === 'resume') return;
   startGame();
 });
 document.getElementById('menuBtn').addEventListener('click', ()=>{
   if (busy) return;
-  showOverlay('選單', '拖動符石消除，三顆以上連線', '繼續');
+  showOverlay('選單', '拖動符石消除，三顆以上連線', '繼續', 'resume');
 });
 
 /* ================= 開始 ================= */
